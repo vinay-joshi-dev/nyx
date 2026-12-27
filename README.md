@@ -1,5 +1,7 @@
 # Nyx — Autonomous AI Research & Intelligence Platform
 
+<img width="3200" height="2000" alt="nyx-product-ad" src="https://github.com/user-attachments/assets/87114bf8-8e84-45c7-a1f7-bdaf7a68ebc0" />
+
 Nyx is an autonomous multi-agent research and intelligence platform engineered with **FastAPI**, **LangGraph**, **PostgreSQL + pgvector**, **Redis**, and **Next.js (App Router)**.
 
 Instead of behaving like a conversational chatbot, Nyx plans structured investigations, runs multi-query web discovery, enforces SSRF-safe extraction and prompt-injection isolation, evaluates source credibility transparently, deduplicates syndicated articles, cross-verifies atomic claims, surfaces conflicting evidence without silently smoothing disagreements, and validates every citation against actual retrieved snippets before publishing an exportable report.
