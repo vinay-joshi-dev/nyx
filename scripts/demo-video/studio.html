@@ -1,0 +1,1196 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=1920, height=1080, initial-scale=1.0" />
+  <title>Nyx — Product Demo Motion Studio</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500;600&family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,500;1,6..72,400&family=Noto+Sans+Devanagari:wght@400;500;600&display=swap"
+    rel="stylesheet"
+  />
+  <style>
+    :root {
+      --bg: #f7f7f5;
+      --surface: #ffffff;
+      --subtle: #f1f1ee;
+      --text: #191919;
+      --muted: #707070;
+      --border: #e7e7e4;
+      --accent: #315e55;
+      --accent-soft: #edf3f1;
+      --amber: #9a6700;
+      --amber-soft: #fdf7e7;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    html,
+    body {
+      width: 1920px;
+      height: 1080px;
+      overflow: hidden;
+      background: var(--bg);
+      color: var(--text);
+      font-family: 'Inter', 'Noto Sans Devanagari', system-ui, sans-serif;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    .stage {
+      position: relative;
+      width: 1920px;
+      height: 1080px;
+      background: var(--bg);
+      overflow: hidden;
+    }
+
+    /* Subtle architectural blueprint grid */
+    .bg-grid {
+      position: absolute;
+      inset: 0;
+      background-image:
+        linear-gradient(to right, rgba(25, 25, 25, 0.032) 1px, transparent 1px),
+        linear-gradient(to bottom, rgba(25, 25, 25, 0.032) 1px, transparent 1px);
+      background-size: 96px 96px;
+      pointer-events: none;
+    }
+
+    .scene {
+      position: absolute;
+      inset: 0;
+      display: none;
+      opacity: 0;
+      will-change: transform, opacity;
+    }
+
+    .scene.active {
+      display: block;
+    }
+
+    .mono {
+      font-family: 'JetBrains Mono', monospace;
+    }
+
+    .serif {
+      font-family: 'Newsreader', 'Noto Sans Devanagari', Georgia, serif;
+    }
+
+    /* Scene 1: Kinetic Editorial Intro */
+    .s1-wrap {
+      width: 100%;
+      height: 100%;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      padding: 0 210px;
+    }
+
+    .s1-kicker {
+      display: inline-flex;
+      align-items: center;
+      gap: 14px;
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 16px;
+      letter-spacing: 0.16em;
+      text-transform: uppercase;
+      color: var(--accent);
+      margin-bottom: 28px;
+    }
+
+    .logo-box {
+      width: 34px;
+      height: 34px;
+      background: var(--text);
+      color: #fff;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-family: 'JetBrains Mono', monospace;
+      font-weight: 600;
+      font-size: 18px;
+      border-radius: 3px;
+    }
+
+    .mask-line {
+      overflow: hidden;
+      padding-bottom: 8px;
+    }
+
+    .s1-h1 {
+      font-family: 'Newsreader', Georgia, serif;
+      font-size: 96px;
+      line-height: 1.04;
+      letter-spacing: -0.025em;
+      font-weight: 500;
+      color: var(--text);
+    }
+
+    .s1-sub {
+      margin-top: 32px;
+      font-size: 26px;
+      line-height: 1.48;
+      color: var(--muted);
+      max-width: 960px;
+    }
+
+    .s1-pills {
+      margin-top: 46px;
+      display: flex;
+      gap: 16px;
+    }
+
+    .s1-pill {
+      border: 1px solid var(--border);
+      background: var(--surface);
+      padding: 12px 20px;
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 14px;
+      letter-spacing: 0.06em;
+      border-radius: 3px;
+      color: var(--text);
+    }
+
+    /* App Window Frame */
+    .window-outer {
+      width: 100%;
+      height: 100%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      perspective: 2200px;
+    }
+
+    .app-frame {
+      width: 1580px;
+      height: 920px;
+      background: var(--bg);
+      border: 1px solid #d7d7d2;
+      border-radius: 8px;
+      box-shadow:
+        0 40px 90px -28px rgba(25, 25, 25, 0.16),
+        0 8px 24px -8px rgba(25, 25, 25, 0.08);
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+      transform-origin: center center;
+    }
+
+    .app-topbar {
+      height: 54px;
+      background: var(--surface);
+      border-bottom: 1px solid var(--border);
+      padding: 0 24px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .app-brand {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      font-size: 15px;
+      font-weight: 600;
+    }
+
+    .app-nav {
+      display: flex;
+      gap: 18px;
+      margin-left: 28px;
+      font-size: 13px;
+      color: var(--muted);
+    }
+
+    .app-nav span.active-nav {
+      color: var(--text);
+      background: var(--subtle);
+      padding: 5px 11px;
+      border-radius: 3px;
+      font-weight: 500;
+    }
+
+    .panel {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 4px;
+    }
+
+    /* Scene 2: Composer */
+    .s2-body {
+      flex: 1;
+      padding: 46px 200px;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      gap: 22px;
+    }
+
+    .s2-title {
+      font-family: 'Newsreader', serif;
+      font-size: 32px;
+      font-weight: 500;
+    }
+
+    .s2-editor {
+      border: 1.5px solid var(--accent);
+      background: var(--surface);
+      padding: 22px;
+      min-height: 138px;
+      border-radius: 4px;
+      font-family: 'Newsreader', serif;
+      font-size: 27px;
+      line-height: 1.45;
+      color: var(--text);
+    }
+
+    .caret {
+      display: inline-block;
+      width: 2px;
+      height: 28px;
+      background: var(--accent);
+      vertical-align: middle;
+      margin-left: 2px;
+    }
+
+    .depth-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 14px;
+    }
+
+    .opt-card {
+      border: 1px solid var(--border);
+      background: var(--surface);
+      padding: 16px 18px;
+      border-radius: 4px;
+      transition: none;
+    }
+
+    .opt-card.selected {
+      border-color: var(--accent);
+      background: var(--accent-soft);
+    }
+
+    .lang-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 14px;
+    }
+
+    .btn-primary {
+      background: var(--accent);
+      color: #fff;
+      border: none;
+      padding: 12px 22px;
+      font-size: 14px;
+      font-weight: 500;
+      border-radius: 4px;
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    /* Scene 3: Live 3-Column Workspace */
+    .s3-grid {
+      flex: 1;
+      padding: 22px;
+      display: grid;
+      grid-template-columns: 320px 1fr 430px;
+      gap: 18px;
+      overflow: hidden;
+    }
+
+    .node-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 7px 10px;
+      font-size: 13px;
+      border-radius: 3px;
+    }
+
+    .node-row.running {
+      background: var(--accent-soft);
+      color: var(--accent);
+      font-weight: 600;
+    }
+
+    .node-row.done {
+      color: var(--text);
+    }
+
+    .node-row.pending {
+      color: #a4a49e;
+    }
+
+    .dot {
+      width: 11px;
+      height: 11px;
+      border-radius: 50%;
+      display: inline-block;
+      margin-right: 9px;
+      flex-shrink: 0;
+    }
+
+    .dot.done {
+      background: var(--accent);
+    }
+
+    .dot.running {
+      background: var(--accent);
+      box-shadow: 0 0 0 4px rgba(49, 94, 85, 0.22);
+    }
+
+    .dot.pending {
+      border: 1.5px solid #d5d5cf;
+    }
+
+    .badge {
+      display: inline-block;
+      padding: 3px 8px;
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 11px;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      border-radius: 2px;
+      border: 1px solid var(--border);
+    }
+
+    .badge.green {
+      background: var(--accent-soft);
+      border-color: rgba(49, 94, 85, 0.35);
+      color: var(--accent);
+    }
+
+    .badge.amber {
+      background: var(--amber-soft);
+      border-color: rgba(154, 103, 0, 0.35);
+      color: var(--amber);
+    }
+
+    .bar-track {
+      height: 7px;
+      background: var(--subtle);
+      border-radius: 2px;
+      overflow: hidden;
+      margin-top: 4px;
+    }
+
+    .bar-fill {
+      height: 100%;
+      background: var(--accent);
+    }
+
+    /* Scene 4: Report + Citation + Hindi Switch */
+    .s4-layout {
+      flex: 1;
+      padding: 24px 30px;
+      display: grid;
+      grid-template-columns: 180px 1fr 440px;
+      gap: 24px;
+      overflow: hidden;
+    }
+
+    .cite-chip {
+      display: inline-flex;
+      align-items: center;
+      background: var(--accent-soft);
+      border: 1px solid rgba(49, 94, 85, 0.45);
+      color: var(--accent);
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 12px;
+      font-weight: 600;
+      padding: 1px 6px;
+      border-radius: 2px;
+      margin: 0 3px;
+    }
+
+    .cite-chip.active {
+      background: var(--accent);
+      color: #fff;
+    }
+
+    .lang-switch {
+      display: inline-flex;
+      border: 1px solid var(--border);
+      border-radius: 3px;
+      overflow: hidden;
+      background: var(--subtle);
+    }
+
+    .lang-tab {
+      padding: 6px 14px;
+      font-size: 13px;
+      font-weight: 500;
+      color: var(--muted);
+    }
+
+    .lang-tab.active {
+      background: var(--accent);
+      color: #fff;
+    }
+
+    /* Scene 5: Closing Architecture & Lockup */
+    .s5-wrap {
+      width: 100%;
+      height: 100%;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      align-items: center;
+      padding: 0 180px;
+      text-align: center;
+    }
+
+    .s5-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      width: 1460px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 4px;
+      margin-bottom: 68px;
+      text-align: left;
+    }
+
+    .s5-cell {
+      padding: 30px;
+      border-right: 1px solid var(--border);
+    }
+
+    .s5-cell:last-child {
+      border-right: none;
+    }
+
+    /* Pro Vector Cursor */
+    #cursor {
+      position: absolute;
+      left: 0;
+      top: 0;
+      width: 28px;
+      height: 28px;
+      pointer-events: none;
+      z-index: 90;
+      opacity: 0;
+      filter: drop-shadow(0 4px 8px rgba(0, 0, 0, 0.24));
+    }
+
+    /* Floating Caption Ribbon (Editorial lower-left label) */
+    #caption-bar {
+      position: absolute;
+      left: 56px;
+      bottom: 42px;
+      z-index: 80;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      background: rgba(25, 25, 25, 0.92);
+      color: #f7f7f5;
+      padding: 10px 18px;
+      border-radius: 3px;
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 13px;
+      letter-spacing: 0.05em;
+      opacity: 0;
+    }
+
+    #caption-step {
+      color: #82c4b6;
+      font-weight: 600;
+    }
+  </style>
+</head>
+<body>
+  <div class="stage">
+    <div class="bg-grid"></div>
+
+    <!-- SCENE 1: KINETIC EDITORIAL INTRO (0 - 4.5s) -->
+    <section id="scene-1" class="scene">
+      <div class="s1-wrap">
+        <div class="s1-kicker" id="s1-kicker">
+          <span class="logo-box">N</span>
+          <span>NYX · AUTONOMOUS RESEARCH INTELLIGENCE</span>
+        </div>
+        <div class="mask-line">
+          <h1 class="s1-h1" id="s1-line1">Not another chatbot.</h1>
+        </div>
+        <div class="mask-line">
+          <h1 class="s1-h1" id="s1-line2" style="color: var(--accent);">
+            Evidence-verified research.
+          </h1>
+        </div>
+        <p class="s1-sub" id="s1-sub">
+          Autonomous multi-query investigation, source credibility auditing, conflict
+          preservation, and citation-validated intelligence reports in English &amp; हिन्दी.
+        </p>
+        <div class="s1-pills" id="s1-pills">
+          <div class="s1-pill">12-NODE LANGGRAPH</div>
+          <div class="s1-pill">LIVE SSE STREAMING</div>
+          <div class="s1-pill">CITATIONS VERIFIED</div>
+          <div class="s1-pill">ENGLISH + हिन्दी</div>
+        </div>
+      </div>
+    </section>
+
+    <!-- SCENE 2: NEW RESEARCH BRIEF COMPOSER (4.5 - 11.0s) -->
+    <section id="scene-2" class="scene">
+      <div class="window-outer">
+        <div class="app-frame" id="s2-frame">
+          <div class="app-topbar">
+            <div class="app-brand">
+              <span class="logo-box" style="width: 24px; height: 24px; font-size: 13px;">N</span>
+              <span>Nyx</span>
+              <span class="mono" style="font-size: 12px; color: var(--muted); border-left: 1px solid var(--border); padding-left: 12px;">
+                Analyst Research Desk
+              </span>
+              <div class="app-nav">
+                <span>Desk</span>
+                <span class="active-nav">+ New Brief</span>
+                <span>Sources</span>
+                <span>Settings</span>
+              </div>
+            </div>
+            <span class="mono" style="font-size: 12px; color: var(--muted);">aanya@nyx.research</span>
+          </div>
+
+          <div class="s2-body">
+            <div class="mono" style="font-size: 12px; color: var(--accent); letter-spacing: 0.1em;">
+              NEW RESEARCH INVESTIGATION
+            </div>
+            <h2 class="s2-title">Define objective, depth, and output language</h2>
+
+            <div class="s2-editor">
+              <span id="s2-typed"></span><span class="caret" id="s2-caret"></span>
+            </div>
+
+            <div>
+              <div style="font-size: 12px; font-weight: 600; margin-bottom: 8px;">Research Depth</div>
+              <div class="depth-grid">
+                <div class="opt-card" id="depth-quick">
+                  <div style="display:flex; justify-content:space-between; font-weight:600; font-size:15px;">
+                    <span>Quick</span><span class="mono" style="font-size:12px; color:var(--muted);">~6 src</span>
+                  </div>
+                  <div style="font-size:12px; color:var(--muted); margin-top:4px;">3 queries · rapid synthesis</div>
+                </div>
+                <div class="opt-card selected" id="depth-standard">
+                  <div style="display:flex; justify-content:space-between; font-weight:600; font-size:15px;">
+                    <span>Standard</span><span class="mono" style="font-size:12px; color:var(--muted);">~12 src</span>
+                  </div>
+                  <div style="font-size:12px; color:var(--muted); margin-top:4px;">5 queries · cross-verification</div>
+                </div>
+                <div class="opt-card" id="depth-deep">
+                  <div style="display:flex; justify-content:space-between; font-weight:600; font-size:15px;">
+                    <span>Deep</span><span class="mono" style="font-size:12px; color:var(--muted);">~20 src</span>
+                  </div>
+                  <div style="font-size:12px; color:var(--muted); margin-top:4px;">8 queries · exhaustive verification</div>
+                </div>
+              </div>
+            </div>
+
+            <div>
+              <div style="font-size: 12px; font-weight: 600; margin-bottom: 8px;">Report Language</div>
+              <div class="lang-grid">
+                <div class="opt-card selected" id="lang-en">
+                  <div style="font-weight:600; font-size:15px;">English</div>
+                  <div style="font-size:12px; color:var(--muted); margin-top:3px;">Executive institutional report</div>
+                </div>
+                <div class="opt-card" id="lang-hi">
+                  <div style="font-weight:600; font-size:15px;">हिन्दी (Hindi)</div>
+                  <div style="font-size:12px; color:var(--muted); margin-top:3px;">Devanagari report with verified citations</div>
+                </div>
+              </div>
+            </div>
+
+            <div style="display:flex; justify-content:space-between; align-items:center; padding-top:8px;">
+              <span class="mono" style="font-size:12px; color:var(--muted);">
+                LangGraph checkpointing enabled · Live SSE telemetry
+              </span>
+              <button class="btn-primary" id="s2-submit">
+                Start autonomous research →
+              </button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- SCENE 3: LIVE 12-NODE LANGGRAPH WORKSPACE (11.0 - 19.5s) -->
+    <section id="scene-3" class="scene">
+      <div class="window-outer">
+        <div class="app-frame" id="s3-frame">
+          <div class="app-topbar">
+            <div class="app-brand">
+              <span class="logo-box" style="width: 24px; height: 24px; font-size: 13px;">N</span>
+              <span>Nyx Workspace</span>
+              <span class="badge green" style="margin-left: 10px;">SSE LIVE</span>
+            </div>
+            <div style="display:flex; gap:10px; align-items:center;">
+              <span class="mono" style="font-size:12px; color:var(--muted);" id="s3-cost">$0.0084 · 14,820 tok</span>
+              <span class="badge" style="background:var(--subtle);">Pause</span>
+              <span class="badge green" id="s3-open-report" style="opacity:0.3;">Open Full Report →</span>
+            </div>
+          </div>
+
+          <div class="s3-grid">
+            <!-- Left: 12-Node Pipeline -->
+            <div class="panel" style="padding:16px; display:flex; flex-direction:column; gap:6px;">
+              <div class="mono" style="font-size:11px; color:var(--muted); letter-spacing:0.1em; margin-bottom:6px;">
+                LANGGRAPH PIPELINE
+              </div>
+              <div id="s3-nodes"></div>
+            </div>
+
+            <!-- Center: Question, Live Telemetry & Conflicts -->
+            <div style="display:flex; flex-direction:column; gap:14px; overflow:hidden;">
+              <div class="panel" style="padding:18px;">
+                <div style="display:flex; justify-content:space-between; align-items:center;">
+                  <span class="badge green" id="s3-status-badge">RUNNING</span>
+                  <span class="mono" style="font-size:12px; color:var(--muted);">DEEP · 18 SOURCES · 11 CLAIMS</span>
+                </div>
+                <h2 class="serif" style="font-size:26px; font-weight:500; margin-top:10px; line-height:1.25;">
+                  AI Development Ecosystems: India, USA &amp; China
+                </h2>
+              </div>
+
+              <div class="panel" style="padding:16px;">
+                <div class="mono" style="font-size:11px; color:var(--muted); letter-spacing:0.1em; margin-bottom:10px;">
+                  LIVE SSE EXECUTION TELEMETRY
+                </div>
+                <div id="s3-events" class="mono" style="font-size:12px; display:flex; flex-direction:column; gap:7px;"></div>
+              </div>
+
+              <div class="panel" id="s3-conflict-card" style="padding:16px; border-color:rgba(154,103,0,0.45); background:rgba(253,247,231,0.45); opacity:0;">
+                <div class="mono" style="font-size:11px; color:var(--amber); letter-spacing:0.08em; font-weight:600; margin-bottom:8px;">
+                  ▲ CONFLICT DETECTED (PRESERVED WITHOUT SILENT SMOOTHING)
+                </div>
+                <div style="font-size:13px; font-weight:600; margin-bottom:6px;">
+                  2026 Enterprise AI Compute Capacity Estimates
+                </div>
+                <div style="font-size:12px; color:var(--text); margin-bottom:4px;">
+                  <strong>Source A (stanford.edu):</strong> US private AI capex reached $109B in 2025–26.
+                </div>
+                <div style="font-size:12px; color:var(--text); margin-bottom:4px;">
+                  <strong>Source B (caict.ac.cn):</strong> Adjusted PPP compute-cluster parity narrows gap to 1.4x.
+                </div>
+                <div style="font-size:11px; color:var(--muted);">
+                  Divergence cause: Raw USD capex vs. sovereign GPU subsidy &amp; PPP hardware indexing.
+                </div>
+              </div>
+            </div>
+
+            <!-- Right: Source Quality Assessment & Evidence -->
+            <div class="panel" style="padding:18px; display:flex; flex-direction:column; gap:14px;">
+              <div class="mono" style="font-size:11px; color:var(--muted); letter-spacing:0.1em;">
+                SOURCE CREDIBILITY AUDIT
+              </div>
+              <div>
+                <span class="badge green">ACADEMIC · EXTRACTED</span>
+                <h3 style="font-size:16px; font-weight:600; margin-top:8px;">
+                  Stanford HAI AI Index 2026 — Global Investment &amp; Compute
+                </h3>
+                <div class="mono" style="font-size:11px; color:var(--muted); margin-top:4px;">
+                  hai.stanford.edu · Quality 0.92
+                </div>
+              </div>
+
+              <div id="s3-bars" style="display:flex; flex-direction:column; gap:10px; border-top:1px solid var(--border); padding-top:12px;"></div>
+
+              <div style="border-top:1px solid var(--border); padding-top:12px;">
+                <div class="mono" style="font-size:11px; color:var(--muted); margin-bottom:6px;">
+                  LIMITATIONS DISCLOSED
+                </div>
+                <p style="font-size:12px; color:var(--muted); line-height:1.5;">
+                  Private sovereign fund allocations outside US/EU filings may be under-reported.
+                </p>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- SCENE 4: EDITORIAL REPORT, CLICKABLE CITATION & HINDI SWITCH (19.5 - 27.5s) -->
+    <section id="scene-4" class="scene">
+      <div class="window-outer">
+        <div class="app-frame" id="s4-frame">
+          <div class="app-topbar">
+            <div class="app-brand">
+              <span class="logo-box" style="width: 24px; height: 24px; font-size: 13px;">N</span>
+              <span>Nyx Report</span>
+              <span class="badge green" style="margin-left:10px;">CITATION AUDIT PASSED (14 CHECKED)</span>
+            </div>
+            <div style="display:flex; gap:10px; align-items:center;">
+              <div class="lang-switch">
+                <div class="lang-tab active" id="s4-tab-en">English</div>
+                <div class="lang-tab" id="s4-tab-hi">हिन्दी</div>
+              </div>
+              <span class="badge" style="background:var(--surface);">Markdown</span>
+              <span class="btn-primary" style="padding:5px 12px; font-size:12px;">Export PDF</span>
+            </div>
+          </div>
+
+          <div class="s4-layout">
+            <!-- TOC -->
+            <div style="font-size:12px; color:var(--muted); display:flex; flex-direction:column; gap:10px; padding-top:8px;">
+              <div class="mono" style="font-size:11px; letter-spacing:0.1em;">CONTENTS</div>
+              <div style="color:var(--text); font-weight:600;">Executive Summary</div>
+              <div>Research Methodology</div>
+              <div>Key Findings</div>
+              <div>Regional Comparison</div>
+              <div>Conflicting Evidence</div>
+              <div>Limitations</div>
+              <div>Sources &amp; References</div>
+            </div>
+
+            <!-- Main Editorial Article -->
+            <div class="panel" style="padding:36px 42px; overflow:hidden; position:relative;">
+              <div id="s4-en-content">
+                <div class="mono" style="font-size:11px; color:var(--accent); letter-spacing:0.08em; margin-bottom:10px;">
+                  INTELLIGENCE BRIEFING · 18 SOURCES · 11 VERIFIED CLAIMS
+                </div>
+                <h1 class="serif" style="font-size:36px; line-height:1.15; font-weight:500; margin-bottom:20px;">
+                  Comparative Assessment: AI Ecosystems of India, USA, and China
+                </h1>
+                <h3 class="serif" style="font-size:21px; font-weight:500; margin-bottom:10px;">
+                  Executive Summary
+                </h3>
+                <p style="font-size:16px; line-height:1.72; color:var(--text); margin-bottom:16px;">
+                  The global AI landscape in 2026 exhibits sharp structural specialization across the
+                  three major poles. The United States maintains leadership in frontier foundation-model
+                  training and hyperscaler compute deployment
+                  <span class="cite-chip" id="s4-cite-1">[1]</span>, while China leads in industrial
+                  deployment speed, open-weight model volume, and applied robotics integration
+                  <span class="cite-chip">[2]</span>.
+                </p>
+                <p style="font-size:16px; line-height:1.72; color:var(--text);">
+                  India has emerged as the fastest-scaling talent and sovereign-DPI application hub,
+                  anchored by the IndiaAI Compute Mission and multilingual public-sector AI stacks
+                  <span class="cite-chip">[3]</span>.
+                </p>
+              </div>
+
+              <div id="s4-hi-content" style="display:none;">
+                <div class="mono" style="font-size:11px; color:var(--accent); letter-spacing:0.08em; margin-bottom:10px;">
+                  खुफिया शोध रिपोर्ट · 18 स्रोत · 11 सत्यापित दावे
+                </div>
+                <h1 class="serif" style="font-size:34px; line-height:1.25; font-weight:500; margin-bottom:20px;">
+                  भारत, अमेरिका और चीन के AI पारिस्थितिकी तंत्र का तुलनात्मक विश्लेषण
+                </h1>
+                <h3 class="serif" style="font-size:21px; font-weight:500; margin-bottom:10px;">
+                  कार्यकारी सारांश
+                </h3>
+                <p style="font-size:16px; line-height:1.82; color:var(--text); margin-bottom:16px;">
+                  2026 में वैश्विक AI परिदृश्य तीन प्रमुख केंद्रों के बीच स्पष्ट संरचनात्मक विशेषज्ञता दर्शाता है।
+                  संयुक्त राज्य अमेरिका फ्रंटियर फाउंडेशन-मॉडल प्रशिक्षण और हाइपरस्केलर कंप्यूट में अग्रणी है
+                  <span class="cite-chip active">[1]</span>, जबकि चीन औद्योगिक परिनियोजन और ओपन-वेट मॉडल में तेजी से आगे बढ़ रहा है
+                  <span class="cite-chip">[2]</span>।
+                </p>
+                <p style="font-size:16px; line-height:1.82; color:var(--text);">
+                  भारत IndiaAI कंप्यूट मिशन और बहुभाषी सार्वजनिक AI अवसंरचना के साथ सबसे तेजी से बढ़ते
+                  प्रतिभा एवं एप्लिकेशन केंद्र के रूप में उभरा है <span class="cite-chip">[3]</span>।
+                </p>
+              </div>
+            </div>
+
+            <!-- Right: Evidence Inspector Drawer -->
+            <div class="panel" id="s4-inspector" style="padding:22px; border-color:rgba(49,94,85,0.45); display:flex; flex-direction:column; gap:14px;">
+              <div class="mono" style="font-size:11px; color:var(--accent); letter-spacing:0.1em;">
+                CITATION EVIDENCE · [1]
+              </div>
+              <div style="font-size:16px; font-weight:600; line-height:1.35;">
+                Stanford HAI AI Index 2026 — Global Investment &amp; Compute
+              </div>
+              <div class="mono" style="font-size:11px; color:var(--muted);">
+                hai.stanford.edu · Quality 0.92 · Primary Academic
+              </div>
+              <div style="border-left:3px solid var(--accent); padding-left:14px; font-size:13px; line-height:1.62; color:var(--text);">
+                “US-based institutions produced 61% of notable frontier models in 2025, backed by
+                $109.1B in private AI infrastructure investment.”
+              </div>
+              <div style="background:var(--subtle); padding:10px 12px; border-radius:3px; font-size:12px; color:var(--muted);">
+                <strong>Validation Status:</strong> Verified entailment via Citation Validator agent.
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- SCENE 5: CLOSING LOCKUP (27.5 - 32.0s) -->
+    <section id="scene-5" class="scene">
+      <div class="s5-wrap">
+        <div class="s5-grid" id="s5-grid">
+          <div class="s5-cell">
+            <div class="mono" style="font-size:12px; color:var(--accent); margin-bottom:10px;">01 · ORCHESTRATION</div>
+            <div style="font-size:18px; font-weight:600; margin-bottom:8px;">Resumable LangGraph</div>
+            <div style="font-size:14px; color:var(--muted); line-height:1.5;">
+              PostgreSQL checkpoints, pause/resume controls, and live SSE streaming.
+            </div>
+          </div>
+          <div class="s5-cell">
+            <div class="mono" style="font-size:12px; color:var(--accent); margin-bottom:10px;">02 · SECURITY</div>
+            <div style="font-size:18px; font-weight:600; margin-bottom:8px;">SSRF &amp; Injection Guard</div>
+            <div style="font-size:14px; color:var(--muted); line-height:1.5;">
+              DNS IP validation, robots.txt respect, and encrypted provider keys.
+            </div>
+          </div>
+          <div class="s5-cell">
+            <div class="mono" style="font-size:12px; color:var(--accent); margin-bottom:10px;">03 · RIGOR</div>
+            <div style="font-size:18px; font-weight:600; margin-bottom:8px;">Audit-Grade Citations</div>
+            <div style="font-size:14px; color:var(--muted); line-height:1.5;">
+              Every claim cross-checked; conflicts surfaced without silent smoothing.
+            </div>
+          </div>
+          <div class="s5-cell">
+            <div class="mono" style="font-size:12px; color:var(--accent); margin-bottom:10px;">04 · OUTPUT</div>
+            <div style="font-size:18px; font-weight:600; margin-bottom:8px;">English + हिन्दी Reports</div>
+            <div style="font-size:14px; color:var(--muted); line-height:1.5;">
+              Live bilingual switching plus clean Markdown &amp; Devanagari PDF exports.
+            </div>
+          </div>
+        </div>
+
+        <div id="s5-lockup" style="display:flex; flex-direction:column; align-items:center;">
+          <div style="display:flex; align-items:center; gap:16px; margin-bottom:16px;">
+            <span class="logo-box" style="width:48px; height:48px; font-size:24px;">N</span>
+            <span class="serif" style="font-size:64px; font-weight:500; letter-spacing:-0.02em;">Nyx</span>
+          </div>
+          <p class="mono" style="font-size:15px; letter-spacing:0.14em; color:var(--muted); text-transform:uppercase;">
+            Autonomous Research &amp; Intelligence Platform
+          </p>
+        </div>
+      </div>
+    </section>
+
+    <!-- Editorial Lower-Left Caption Strip -->
+    <div id="caption-bar">
+      <span id="caption-step">01</span>
+      <span id="caption-text">Editorial Research Architecture</span>
+    </div>
+
+    <!-- Crisp Vector Cursor -->
+    <svg id="cursor" viewBox="0 0 28 28" fill="none">
+      <path
+        d="M4 3L23 13.5L14.5 16L11 24.5L4 3Z"
+        fill="#191919"
+        stroke="#FFFFFF"
+        stroke-width="1.8"
+        stroke-linejoin="round"
+      />
+    </svg>
+  </div>
+
+  <script>
+    const clamp = (v, min = 0, max = 1) => Math.min(max, Math.max(min, v));
+    const lerp = (a, b, t) => a + (b - a) * t;
+    const easeOutCubic = (x) => 1 - Math.pow(1 - clamp(x), 3);
+    const easeInOutCubic = (x) => {
+      const t = clamp(x);
+      return t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2;
+    };
+    const range = (t, start, end) => clamp((t - start) / (end - start));
+
+    const NODES = [
+      'Research Planner',
+      'Query Generator',
+      'Web Search Agent',
+      'Source Extraction',
+      'Quality Evaluator',
+      'Deduplication',
+      'Claim Extraction',
+      'Cross-Verification',
+      'Conflict Detection',
+      'Research Synthesis',
+      'Citation Validator',
+      'Report Generator',
+    ];
+
+    const EVENTS = [
+      { t: 11.4, seq: '#01', type: 'plan_generated', node: 'research_planner' },
+      { t: 12.1, seq: '#02', type: 'node_completed', node: 'query_generator (8 queries)' },
+      { t: 13.0, seq: '#04', type: 'source_discovered', node: 'web_search (18 unique)' },
+      { t: 14.3, seq: '#06', type: 'node_completed', node: 'evidence_deduplication' },
+      { t: 15.6, seq: '#07', type: 'claim_extracted', node: 'cross_verification (11 claims)' },
+      { t: 16.5, seq: '#09', type: 'conflict_detected', node: 'conflict_detection (1 found)' },
+      { t: 18.0, seq: '#11', type: 'citation_validated', node: 'citation_validator (PASS)' },
+      { t: 18.9, seq: '#12', type: 'report_ready', node: 'report_generator' },
+    ];
+
+    const QUALITY_BARS = [
+      { label: 'authority', val: 0.94 },
+      { label: 'relevance', val: 0.95 },
+      { label: 'primary_evidence', val: 0.89 },
+      { label: 'corroboration', val: 0.88 },
+    ];
+
+    const QUESTION = 'Compare the AI development ecosystems of India, USA and China.';
+
+    function getCenter(id, fallbackX, fallbackY) {
+      const el = document.getElementById(id);
+      if (!el) return { x: fallbackX, y: fallbackY };
+      const r = el.getBoundingClientRect();
+      if (r.width === 0 && r.height === 0) return { x: fallbackX, y: fallbackY };
+      return { x: r.left + r.width * 0.5, y: r.top + r.height * 0.5 };
+    }
+
+    function renderCursor(t) {
+      const cursor = document.getElementById('cursor');
+      if (t < 4.8 || t > 26.8 || (t > 10.7 && t < 20.0)) {
+        cursor.style.opacity = 0;
+        return;
+      }
+
+      const cDeep = getCenter('depth-deep', 1245, 545);
+      const cLangHi = getCenter('lang-hi', 1180, 675);
+      const cLangEn = getCenter('lang-en', 760, 675);
+      const cSubmit = getCenter('s2-submit', 1310, 785);
+      const cCite1 = getCenter('s4-cite-1', 912, 446);
+      const cTabHi = getCenter('s4-tab-hi', 1412, 106);
+
+      const waypoints = [
+        { t: 4.8, x: 1320, y: 820, op: 0 },
+        { t: 5.2, x: cDeep.x - 160, y: cDeep.y - 90, op: 1 },
+        { t: 6.2, x: cDeep.x, y: cDeep.y, op: 1 },
+        { t: 7.6, x: cLangHi.x, y: cLangHi.y, op: 1 },
+        { t: 8.9, x: cLangEn.x, y: cLangEn.y, op: 1 },
+        { t: 10.1, x: cSubmit.x, y: cSubmit.y, op: 1 },
+        { t: 10.7, x: cSubmit.x, y: cSubmit.y, op: 0 },
+        { t: 20.0, x: cCite1.x + 120, y: cCite1.y + 120, op: 0 },
+        { t: 20.5, x: cCite1.x + 60, y: cCite1.y + 50, op: 1 },
+        { t: 21.4, x: cCite1.x, y: cCite1.y, op: 1 },
+        { t: 23.4, x: cCite1.x, y: cCite1.y, op: 1 },
+        { t: 24.6, x: cTabHi.x, y: cTabHi.y, op: 1 },
+        { t: 26.8, x: cTabHi.x, y: cTabHi.y, op: 0 },
+      ];
+
+      let prev = waypoints[0];
+      let next = waypoints[waypoints.length - 1];
+      for (let i = 0; i < waypoints.length - 1; i++) {
+        if (t >= waypoints[i].t && t <= waypoints[i + 1].t) {
+          prev = waypoints[i];
+          next = waypoints[i + 1];
+          break;
+        }
+      }
+
+      const p = easeInOutCubic((t - prev.t) / Math.max(0.001, next.t - prev.t));
+      const x = lerp(prev.x, next.x, p);
+      const y = lerp(prev.y, next.y, p);
+      const op = lerp(prev.op, next.op, p);
+
+      const clickTimes = [6.2, 7.6, 8.9, 10.1, 21.4, 24.6];
+      let scale = 1;
+      for (const ct of clickTimes) {
+        const dt = Math.abs(t - ct);
+        if (dt < 0.14) scale = 1 - 0.18 * (1 - dt / 0.14);
+      }
+
+      cursor.style.opacity = op;
+      cursor.style.transform = `translate3d(${x}px, ${y}px, 0) scale(${scale})`;
+    }
+
+    function setCaption(t) {
+      const bar = document.getElementById('caption-bar');
+      const stepEl = document.getElementById('caption-step');
+      const textEl = document.getElementById('caption-text');
+
+      let step = '';
+      let text = '';
+      let op = 0;
+
+      if (t < 4.4) {
+        step = '01 · ARCHITECTURE';
+        text = 'Evidence-first autonomous research platform';
+        op = easeOutCubic(range(t, 0.5, 1.0)) * (1 - range(t, 4.0, 4.4));
+      } else if (t < 10.9) {
+        step = '02 · BRIEF COMPOSER';
+        text = 'Configure analytical scope, depth & output language';
+        op = easeOutCubic(range(t, 4.6, 5.0)) * (1 - range(t, 10.5, 10.9));
+      } else if (t < 19.4) {
+        step = '03 · LIVE LANGGRAPH';
+        text = '12 agents · source quality audit · conflict preservation';
+        op = easeOutCubic(range(t, 11.1, 11.5)) * (1 - range(t, 19.0, 19.4));
+      } else if (t < 27.4) {
+        step = '04 · VERIFIED REPORT';
+        text = 'Inspectable citations + live English / हिन्दी switch & PDF';
+        op = easeOutCubic(range(t, 19.6, 20.0)) * (1 - range(t, 27.0, 27.4));
+      } else {
+        step = '05 · NYX PLATFORM';
+        text = 'Production-grade autonomous research intelligence';
+        op = easeOutCubic(range(t, 27.7, 28.2)) * (1 - range(t, 31.3, 32.0));
+      }
+
+      bar.style.opacity = op;
+      stepEl.textContent = step;
+      textEl.textContent = text;
+    }
+
+    window.__renderAt = function (t) {
+      const s1 = document.getElementById('scene-1');
+      const s2 = document.getElementById('scene-2');
+      const s3 = document.getElementById('scene-3');
+      const s4 = document.getElementById('scene-4');
+      const s5 = document.getElementById('scene-5');
+
+      [s1, s2, s3, s4, s5].forEach((el) => {
+        el.classList.remove('active');
+        el.style.opacity = 0;
+      });
+
+      // SCENE 1 (0 - 4.5s)
+      if (t < 4.5) {
+        s1.classList.add('active');
+        const fadeOut = 1 - easeInOutCubic(range(t, 4.0, 4.5));
+        s1.style.opacity = fadeOut;
+
+        const k = easeOutCubic(range(t, 0.1, 0.7));
+        document.getElementById('s1-kicker').style.opacity = k;
+        document.getElementById('s1-kicker').style.transform = `translateY(${(1 - k) * 14}px)`;
+
+        const l1 = easeOutCubic(range(t, 0.35, 1.05));
+        document.getElementById('s1-line1').style.transform = `translateY(${(1 - l1) * 110}px)`;
+
+        const l2 = easeOutCubic(range(t, 0.85, 1.6));
+        document.getElementById('s1-line2').style.transform = `translateY(${(1 - l2) * 110}px)`;
+
+        const sub = easeOutCubic(range(t, 1.35, 2.05));
+        document.getElementById('s1-sub').style.opacity = sub;
+        document.getElementById('s1-sub').style.transform = `translateY(${(1 - sub) * 18}px)`;
+
+        const pills = easeOutCubic(range(t, 1.8, 2.5));
+        document.getElementById('s1-pills').style.opacity = pills;
+        document.getElementById('s1-pills').style.transform = `translateY(${(1 - pills) * 14}px)`;
+      }
+
+      // SCENE 2 (4.5 - 11.0s)
+      if (t >= 4.5 && t < 11.0) {
+        s2.classList.add('active');
+        const enter = easeOutCubic(range(t, 4.5, 5.1));
+        const exit = 1 - easeInOutCubic(range(t, 10.5, 11.0));
+        s2.style.opacity = enter * exit;
+
+        const tilt = (1 - enter) * 6;
+        const scale = lerp(0.95, 1.0, enter);
+        document.getElementById('s2-frame').style.transform =
+          `rotateX(${tilt}deg) scale(${scale})`;
+
+        const chars = Math.floor(range(t, 4.9, 6.4) * QUESTION.length);
+        document.getElementById('s2-typed').textContent = QUESTION.slice(0, chars);
+        document.getElementById('s2-caret').style.opacity = Math.floor(t * 2) % 2 === 0 ? 1 : 0.2;
+
+        // Depth selection click at 6.2s
+        const isDeep = t >= 6.2;
+        document.getElementById('depth-standard').classList.toggle('selected', !isDeep);
+        document.getElementById('depth-deep').classList.toggle('selected', isDeep);
+
+        // Language toggle preview at 7.6s -> 8.9s
+        const previewHindi = t >= 7.6 && t < 8.9;
+        document.getElementById('lang-en').classList.toggle('selected', !previewHindi);
+        document.getElementById('lang-hi').classList.toggle('selected', previewHindi);
+
+        const btn = document.getElementById('s2-submit');
+        const btnPress = t >= 10.05 && t < 10.22 ? 0.96 : 1;
+        btn.style.transform = `scale(${btnPress})`;
+      }
+
+      // SCENE 3 (11.0 - 19.5s)
+      if (t >= 11.0 && t < 19.5) {
+        s3.classList.add('active');
+        const enter = easeOutCubic(range(t, 11.0, 11.6));
+        const exit = 1 - easeInOutCubic(range(t, 19.0, 19.5));
+        s3.style.opacity = enter * exit;
+
+        // Subtle camera zoom toward telemetry & credibility cards
+        const camZoom = lerp(0.97, 1.02, easeInOutCubic(range(t, 12.0, 18.5)));
+        document.getElementById('s3-frame').style.transform = `scale(${camZoom})`;
+
+        const progressIdx = Math.floor(range(t, 11.2, 18.9) * NODES.length);
+        const nodesContainer = document.getElementById('s3-nodes');
+        nodesContainer.innerHTML = NODES.map((name, idx) => {
+          const state = idx < progressIdx ? 'done' : idx === progressIdx ? 'running' : 'pending';
+          const tag = state === 'done' ? 'OK' : state === 'running' ? 'RUN' : '';
+          return `<div class="node-row ${state}">
+            <span style="display:flex;align-items:center;"><span class="dot ${state}"></span>${name}</span>
+            <span class="mono" style="font-size:10px;color:var(--muted);">${tag}</span>
+          </div>`;
+        }).join('');
+
+        const eventsContainer = document.getElementById('s3-events');
+        eventsContainer.innerHTML = EVENTS.filter((e) => t >= e.t)
+          .map(
+            (e) => `<div style="display:flex;justify-content:space-between;border-bottom:1px solid var(--border);padding-bottom:4px;">
+              <span><strong style="color:var(--accent);">${e.seq}</strong> ${e.type} · <span style="color:var(--muted);">${e.node}</span></span>
+              <span style="color:var(--muted);">${(e.t - 11.0).toFixed(1)}s</span>
+            </div>`
+          )
+          .join('');
+
+        const conflictOp = easeOutCubic(range(t, 16.4, 17.0));
+        document.getElementById('s3-conflict-card').style.opacity = conflictOp;
+        document.getElementById('s3-conflict-card').style.transform = `translateY(${(1 - conflictOp) * 12}px)`;
+
+        const barsFill = easeOutCubic(range(t, 13.4, 15.2));
+        document.getElementById('s3-bars').innerHTML = QUALITY_BARS.map(
+          (b) => `<div>
+            <div class="mono" style="display:flex;justify-content:space-between;font-size:11px;">
+              <span>${b.label}</span><span>${(b.val * barsFill).toFixed(2)}</span>
+            </div>
+            <div class="bar-track"><div class="bar-fill" style="width:${b.val * barsFill * 100}%"></div></div>
+          </div>`
+        ).join('');
+
+        const completed = t >= 18.8;
+        document.getElementById('s3-status-badge').textContent = completed ? 'COMPLETED' : 'RUNNING';
+        document.getElementById('s3-open-report').style.opacity = completed ? 1 : 0.35;
+      }
+
+      // SCENE 4 (19.5 - 27.5s)
+      if (t >= 19.5 && t < 27.5) {
+        s4.classList.add('active');
+        const enter = easeOutCubic(range(t, 19.5, 20.1));
+        const exit = 1 - easeInOutCubic(range(t, 27.0, 27.5));
+        s4.style.opacity = enter * exit;
+        document.getElementById('s4-frame').style.transform = `scale(${lerp(0.97, 1.0, enter)})`;
+
+        const citeClicked = t >= 21.4;
+        document.getElementById('s4-cite-1').classList.toggle('active', citeClicked);
+        const inspProgress = easeOutCubic(range(t, 21.4, 22.0));
+        document.getElementById('s4-inspector').style.opacity = citeClicked ? inspProgress : 0.28;
+        document.getElementById('s4-inspector').style.transform =
+          `translateX(${citeClicked ? (1 - inspProgress) * 24 : 0}px)`;
+
+        const isHindi = t >= 24.6;
+        document.getElementById('s4-tab-en').classList.toggle('active', !isHindi);
+        document.getElementById('s4-tab-hi').classList.toggle('active', isHindi);
+        document.getElementById('s4-en-content').style.display = isHindi ? 'none' : 'block';
+        document.getElementById('s4-hi-content').style.display = isHindi ? 'block' : 'none';
+      }
+
+      // SCENE 5 (27.5 - 32.0s)
+      if (t >= 27.5) {
+        s5.classList.add('active');
+        const enter = easeOutCubic(range(t, 27.5, 28.2));
+        const endFade = 1 - easeInOutCubic(range(t, 31.3, 32.0));
+        s5.style.opacity = enter * endFade;
+
+        const g = easeOutCubic(range(t, 27.6, 28.4));
+        document.getElementById('s5-grid').style.transform = `translateY(${(1 - g) * 22}px)`;
+
+        const lk = easeOutCubic(range(t, 28.1, 28.9));
+        document.getElementById('s5-lockup').style.opacity = lk;
+        document.getElementById('s5-lockup').style.transform = `scale(${lerp(0.96, 1.0, lk)})`;
+      }
+
+      setCaption(t);
+      renderCursor(t);
+    };
+
+    window.__renderAt(0);
+  </script>
+</body>
+</html>
